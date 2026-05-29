@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harvest Dry Weight & Moisture Loss Tracker</title>
+    <style>
+        :root {
+            --bg-main: #12141c;
+            --bg-card: #1a1d29;
+            --bg-input: #24293d;
+            --border-color: #2f3754;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        header {
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-green);
+        }
+
+        .radio-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .radio-btn {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .radio-group input {
+            display: none;
+        }
+
+        .radio-group input:checked + .radio-btn {
+            background-color: rgba(74, 222, 128, 0.15);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .results-panel {
+            background-color: rgba(36, 41, 61, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .status-banner {
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 20px;
+            letter-spacing: 0.02em;
+        }
+
+        .status-wet { background-color: rgba(248, 113, 113, 0.15); border: 1px solid var(--accent-red); color: var(--accent-red); }
+        .status-drying { background-color: rgba(251, 191, 36, 0.15); border: 1px solid var(--accent-amber); color: var(--accent-amber); }
+        .status-ready { background-color: rgba(74, 222, 128, 0.15); border: 1px solid var(--accent-green); color: var(--accent-green); }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .btn-add {
+            background-color: var(--accent-green);
+            color: #0f111a;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+        }
+
+        .log-section {
+            margin-top: 30px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .log-header h3 {
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .btn-clear {
+            background: none;
+            border: none;
+            color: var(--accent-red);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-right { text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Harvest Dry & Moisture Tracker</h1>
+        <p>Track dynamic weight loss metrics during whole-plant hang drying to isolate the perfect cure window.</p>
+    </header>
+
+    <div class="grid">
+        <div class="form-group">
+            <label for="wetWeight">Initial Wet Weight (Day 1)</label>
+            <input type="number" id="wetWeight" value="500" step="any" min="0.1" oninput="calculateMetrics()">
+        </div>
+        <div class="form-group">
+            <label>Weight Metric Unit</label>
+            <select id="unitSelect" onchange="updateUnits()">
+                <option value="g">Grams (g)</option>
+                <option value="oz">Ounces (oz)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="form-group">
+            <label>Target Moisture Loss</label>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="targetLoss" value="75" onchange="calculateMetrics()">
+                    <div class="radio-btn">75%</div>
+                </label>
+                <label>
+                    <input type="radio" name="targetLoss" value="77" checked onchange="calculateMetrics()">
+                    <div class="radio-btn">77%</div>
+                </label>
+                <label>
+                    <input type="radio" name="targetLoss" value="80" onchange="calculateMetrics()">
+                    <div class="radio-btn">80%</div>
+                </label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="currentWeight">Current Weight Measurement</label>
+            <input type="number" id="currentWeight" value="250" step="any" min="0" oninput="calculateMetrics()">
+        </div>
+    </div>
+
+    <div class="results-panel">
+        <div id="statusBanner" class="status-banner status-drying">
+            Drying Phase: Active
+        </div>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <label>Target Dry Weight Range</label>
+                <div id="targetRange" class="metric-value" style="color: var(--accent-green);">100.0 - 125.0g</div>
+            </div>
+            <div class="metric-card">
+                <label>Total Weight Loss</label>
+                <div id="totalLossPercent" class="metric-value">50.0%</div>
+            </div>
+            <div class="metric-card">
+                <label>Weight Evaporated</label>
+                <div id="weightEvaporated" class="metric-value">250.0g</div>
+            </div>
+            <div class="metric-card">
+                <label>Estimated Moisture Left</label>
+                <div id="moistureLeft" class="metric-value">50.0%</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-add" onclick="logCurrentWeight()">Log Current Checkpoint</button>
+
+    <div class="log-section">
+        <div class="log-header">
+            <h3>Drying Session Log</h3>
+            <button class="btn-clear" onclick="clearLog()">Clear History</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="logTable">
+                <thead>
+                    <tr>
+                        <th>Entry #</th>
+                        <th>Weight Checked</th>
+                        <th class="text-right">Weight Lost (%)</th>
+                        <th class="text-right">Remaining Moisture (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="logBody">
+                    <!-- Dynamic Rows Go Here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let logEntries = [];
+
+    function updateUnits() {
+        const unit = document.getElementById('unitSelect').value;
+        calculateMetrics();
+        renderLog();
+    }
+
+    function calculateMetrics() {
+        const wetWeight = parseFloat(document.getElementById('wetWeight').value) || 0;
+        const currentWeight = parseFloat(document.getElementById('currentWeight').value) || 0;
+        const unit = document.getElementById('unitSelect').value;
+        
+        // Find selected radio target
+        const radios = document.getElementsByName('targetLoss');
+        let selectedTarget = 77;
+        for (const radio of radios) {
+            if (radio.checked) {
+                selectedTarget = parseFloat(radio.value);
+            }
+        }
+
+        if (wetWeight <= 0) return;
+
+        // Calculate targets based on standard 75% to 80% boundaries
+        const minTarget = (wetWeight * (1 - 0.80)).toFixed(1);
+        const maxTarget = (wetWeight * (1 - 0.75)).toFixed(1);
+        document.getElementById('targetRange').innerText = `${minTarget} - ${maxTarget}${unit}`;
+
+        // Calculate current metrics
+        const evaporated = Math.max(0, wetWeight - currentWeight);
+        const lossPercent = ((evaporated / wetWeight) * 100);
+        const moistureRemaining = (100 - lossPercent);
+
+        document.getElementById('weightEvaporated').innerText = `${evaporated.toFixed(1)}${unit}`;
+        document.getElementById('totalLossPercent').innerText = `${lossPercent.toFixed(1)}%`;
+        document.getElementById('moistureLeft').innerText = `${moistureRemaining.toFixed(1)}%`;
+
+        // Update status banner
+        const banner = document.getElementById('statusBanner');
+        if (lossPercent < 70) {
+            banner.className = "status-banner status-wet";
+            banner.innerText = "Status: Too Wet - Leaves/Stems Turgid";
+        } else if (lossPercent >= 70 && lossPercent < 75) {
+            banner.className = "status-banner status-drying";
+            banner.innerText = "Status: Nearing Window - Check Internal Stem Moisture";
+        } else if (lossPercent >= 75 && lossPercent <= 81) {
+            banner.className = "status-banner status-ready";
+            banner.innerText = "Status: Optimal Sweet Spot - Ready to Cure";
+        } else {
+            banner.className = "status-banner status-wet";
+            banner.innerText = "Status: Warning - Over-dried Core Content";
+        }
+    }
+
+    function logCurrentWeight() {
+        const currentWeight = parseFloat(document.getElementById('currentWeight').value);
+        const wetWeight = parseFloat(document.getElementById('wetWeight').value);
+        const unit = document.getElementById('unitSelect').value;
+
+        if (isNaN(currentWeight) || isNaN(wetWeight) || wetWeight <= 0) return;
+
+        const evaporated = Math.max(0, wetWeight - currentWeight);
+        const lossPercent = ((evaporated / wetWeight) * 100).toFixed(1);
+        const moistureRemaining = (100 - parseFloat(lossPercent)).toFixed(1);
+
+        logEntries.push({
+            weight: currentWeight.toFixed(1) + unit,
+            loss: lossPercent + '%',
+            moisture: moistureRemaining + '%'
+        });
+
+        renderLog();
+    }
+
+    function clearLog() {
+        logEntries = [];
+        renderLog();
+    }
+
+    function renderLog() {
+        const tbody = document.getElementById('logBody');
+        tbody.innerHTML = '';
+        
+        if (logEntries.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">No checkpoints tracked yet. Weight logs will accumulate here.</td></tr>`;
+            return;
+        }
+
+        logEntries.forEach((entry, idx) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>Check #${idx + 1}</td>
+                <td>${entry.weight}</td>
+                <td class="text-right" style="color: var(--accent-amber);">${entry.loss}</td>
+                <td class="text-right" style="color: var(--accent-green);">${entry.moisture}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Run initial on page load
+    calculateMetrics();
+    renderLog();
+</script>
+
+</body>
+</html>
